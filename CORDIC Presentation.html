@@ -1724,7 +1724,8 @@ const ghostPath=(svg,pts)=>S('polyline',{points:pts.map(q=>q.join(',')).join(' '
   const wl=T(w,0,0,'',Object.assign({'font-size':26,fill:'var(--plum)','text-anchor':'start'},MONO));
   const tl=T(w,0,0,'',{'font-size':20,fill:'var(--ink2)','text-anchor':'start'});
   const ROM=[['0110',.75,45],['0100',.5,26.565],['0010',.25,14.036],['0001',.125,7.125]];
-  let cur=0;
+  let cur=0, curT=0;
+  const setT=d=>{ const [tx,ty]=P(d,1.04); A(trueL,{x2:tx,y2:ty}); A(tl,{x:tx+8,y:ty-6}); tl.textContent='true '+d.toFixed(1)+'°'; curT=d; };
   const setW=a=>{ const [x,y]=P(a); A(wedge,{d:a>.05?`M${O[0]} ${O[1]} L${O[0]+R} ${O[1]} A${R} ${R} 0 0 0 ${x} ${y} Z`:''}); cur=a;
     const [lx,ly]=P(Math.max(a/2,3),.55); A(wl,{x:lx,y:ly}); };
   const setI=i=>{
@@ -1733,15 +1734,15 @@ const ghostPath=(svg,pts)=>S('polyline',{points:pts.map(q=>q.join(',')).join(' '
     [3,2,1,0].forEach((n,k)=>{ const o=bitT[n]; o.t.textContent=bits[k]; A(o.r,{fill:bits[k]==='1'?'var(--plum)':'var(--paper)'}); A(o.t,{fill:bits[k]==='1'?'#F3EFF7':'var(--ink2)'}); });
     $('#ar-bits').textContent=bits; $('#ar-rad').textContent=rad.toFixed(3);
     wl.textContent=rad.toFixed(3)+' rad';
-    const [tx,ty]=P(tdeg,1.04); A(trueL,{x2:tx,y2:ty}); A(tl,{x:tx+8,y:ty-6}); tl.textContent='true '+tdeg.toFixed(1)+'°';
   };
   def('ATAN_ROM',{
-    reset(){ setI(0); setW(0); A(trueL,{opacity:0}); A(tl,{opacity:0}); A(wl,{opacity:0}); },
+    reset(){ setI(0); setW(0); setT(ROM[0][2]); A(trueL,{opacity:0}); A(tl,{opacity:0}); A(wl,{opacity:0}); },
     steps:[ async c=>{
       on(svg); on(w); await wait(c,600);
       for(let i=0;i<4;i++){
         setI(i); if(i===0){ on($('#ar-val')); A(trueL,{opacity:1}); A(tl,{opacity:1}); A(wl,{opacity:1}); }
-        const a0=cur, a1=ROM[i][1]/D; await tween(c,700,t=>setW(lerp(a0,a1,t)));
+        const a0=cur, a1=ROM[i][1]/D, t0=curT, t1=ROM[i][2];
+        await tween(c,900,t=>{ setW(lerp(a0,a1,t)); if(i>0) setT(lerp(t0,t1,t)); });
         await wait(c,1100);
       }
     } ]
@@ -1824,12 +1825,10 @@ const ghostPath=(svg,pts)=>S('polyline',{points:pts.map(q=>q.join(',')).join(' '
       all().forEach(e=>{ e.style.opacity=0; e.classList.remove('flow'); }); cap.innerHTML='&nbsp;'; },
     steps:[
       async c=>{
-        for(const o of R){ await fadeTo(c,o.g,1,280); for(const w of o.ws) await drawIn(c,w,220); o.tx.forEach(t=>t.style.opacity=1); }
-        await fadeTo(c,shG,1,280); for(const w of [...shW,xs,ys]) await drawIn(c,w,300);
-        crT.slice(0,2).forEach(t=>t.style.opacity=1);
-        await fadeTo(c,ctl,1,280); for(const w of cw) await drawIn(c,w,300);
-        crT.slice(2).forEach(t=>t.style.opacity=1);
-        for(const o of R){ await drawIn(c,o.sw,180); o.st.style.opacity=1; }
+        await Promise.all([
+          ...R.map(o=>fadeTo(c,o.g,1,500)), fadeTo(c,shG,1,500), fadeTo(c,ctl,1,500),
+          ...[...R.flatMap(o=>[...o.ws,o.sw]), ...shW, xs, ys, ...cw].map(w=>drawIn(c,w,1100)) ]);
+        R.forEach(o=>{ o.tx.forEach(t=>t.style.opacity=1); o.st.style.opacity=1; }); crT.forEach(t=>t.style.opacity=1);
         on(cap); await swap(c,cap,'one CORDIC step per clock');
         if(!c.I) await wait(c,500); on($('#tp-rule'));
       },
