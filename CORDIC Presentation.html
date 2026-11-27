@@ -50,6 +50,8 @@ svg text{font-family:var(--f-math)}
 .pop.on{opacity:1;transform:none}
 .fade{opacity:0;transition:opacity .6s ease}
 .fade.on{opacity:1}
+.rf:hover{border-color:var(--navy)!important}
+.rf:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
 .p-in{opacity:0;transform:translateX(480px);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.75,.25,1)}
 .p-in.on{opacity:1;transform:none}
 .dim{opacity:.28!important}
@@ -812,6 +814,26 @@ svg text{font-family:var(--f-math)}
 </section>
 
 <!-- ===================== END ===================== -->
+<section class="slide" data-name="References">
+  <div class="frame">
+    <div class="tag">References</div>
+    <div class="ab" style="left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:56px">
+      <div class="rv" id="rf-h" style="font:800 84px/1 var(--f-disp)">References</div>
+      <div id="rf-list" style="display:flex;flex-direction:column;gap:24px;width:1080px">
+        <a class="rv rf" href="https://www.youtube.com/watch?v=m1e8IbDsIKw" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:30px;padding:24px 32px;border:2px solid var(--frame);border-radius:14px;background:var(--panel);color:inherit;text-decoration:none">
+          <span class="mono" style="font:700 30px/1 var(--f-mono);color:var(--ink2)">[1]</span>
+          <svg width="76" height="54" viewBox="0 0 76 54" style="flex:none"><rect x="2" y="2" width="72" height="50" rx="12" fill="var(--brick)"/><path d="M31 16v22l19-11z" fill="#F6F5F1"/></svg>
+          <span style="display:flex;flex-direction:column;gap:10px">
+            <span style="font:600 34px/1.1 var(--f-disp);color:var(--ink)">CORDIC Algorithm</span>
+            <span class="cap" style="font-size:22px">Learning0to1 · YouTube video</span>
+            <span class="mono" style="font:500 20px/1 var(--f-mono);color:var(--navy)">youtube.com/watch?v=m1e8IbDsIKw</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="slide" data-name="Done by">
   <div class="frame">
     <div class="tag">Done by</div>
@@ -2333,6 +2355,11 @@ const key2=(p,x,y,fill,txt)=>{ S('rect',{x,y:y-9,width:18,height:18,rx:3,fill},p
       async c=>{ on(bs); await wait(c,300); await need.grow(c,500); await clk.grow(c,900); await fadeTo(c,sl,1,300); await wait(c,300); on($('#t6-yield')); }
     ]
   });
+})();
+
+/* ============ references ============ */
+(function(){
+  def('References',{ steps:[ async c=>{ await wait(c,300); on($('#rf-h')); await wait(c,500); await stagger(c,$$('#rf-list .rf'),300); } ] });
 })();
 
 /* ============ done by ============ */
