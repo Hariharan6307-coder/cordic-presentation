@@ -1493,7 +1493,8 @@ const ghostPath=(svg,pts)=>S('polyline',{points:pts.map(q=>q.join(',')).join(' '
   const iT=T(svg,622,160,'i',{'font-family':'STIX Two Text','font-style':'italic',fill:'var(--brick)','font-size':28});
   def('Blocks',{
     reset(){ gs.forEach(g=>A(g,{opacity:0})); hideW(ws); A(loopT,{opacity:0}); A(iT,{opacity:0}); },
-    steps:[ async c=>{
+    steps:[ async c=>{},  // slide opens empty; the build starts on the next key press
+      async c=>{
       await stagger(c,cards,380); await wait(c,400);
       for(const g of gs.slice(0,4)) await fadeTo(c,g,1,220);
       for(const w of ws.slice(0,3)) await drawIn(c,w,260);
