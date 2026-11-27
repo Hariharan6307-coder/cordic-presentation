@@ -1,0 +1,7 @@
+# Only the website goes to GitHub; notes stay local
+/*
+!/index.html
+!/.nojekyll
+!/.gitignore
+!/CORDIC Presentation.html
+!/assets/
