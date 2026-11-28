@@ -799,9 +799,6 @@ svg text{font-family:var(--f-math)}
       </div>
       <div class="card3 pop" id="t5-slow" style="border:3px solid var(--brick)"><span class="h">slowest point · 357 MHz</span><span class="b">SS · 1.62 V · 125 °C<br>sets the safe clock</span></div>
       <div class="card3 rv" id="t5-ok" style="background:var(--sage-l)"><span class="h">45 / 45 work at 100 MHz</span></div>
-      <div class="card3 rv t5f"><span class="h">Process → speed</span><span class="b">biggest effect on f_max</span></div>
-      <div class="card3 rv t5f"><span class="h">Temperature → leakage</span><span class="b">×132 hot · +19 % delay</span></div>
-      <div class="card3 rv t5f"><span class="h">Voltage → power</span><span class="b">∝ VDD<sup>2.3</sup> · ±10–15 % delay</span></div>
     </div>
   </div>
 </section>
@@ -2335,8 +2332,7 @@ const key2=(p,x,y,fill,txt)=>{ S('rect',{x,y:y-9,width:18,height:18,rx:3,fill},p
     reset(){ rowsG.forEach(g=>A(g,{opacity:0})); A(slow,{opacity:0}); EVB.reset(); },
     steps:[
       async c=>{ on($('#t5-leg')); for(const g of rowsG){ tween(c,260,t=>A(g,{opacity:t})); await wait(c,90); } await wait(c,400);
-        await fadeTo(c,slow,1,300); on($('#t5-slow')); await wait(c,500); on($('#t5-ok')); },
-      async c=>{ await stagger(c,$$('.slide[data-name="T5 PVT"] .t5f'),380); }
+        await fadeTo(c,slow,1,300); on($('#t5-slow')); await wait(c,500); on($('#t5-ok')); }
     ]
   });
 })();
