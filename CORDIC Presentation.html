@@ -423,8 +423,12 @@ svg text{font-family:var(--f-math)}
   <div class="frame">
     <div class="tag">The catch: the arrow grows</div>
     <svg class="ab" id="g-svg" style="left:20px;top:40px;transition:transform 1s cubic-bezier(.6,0,.25,1)" width="800" height="800" viewBox="0 0 800 800"></svg>
-    <div class="ab rv" id="g-f" style="left:880px;top:120px">
-      <div class="mx" style="font-size:46px">growth = <span class="frac" style="font-size:.9em"><span>1</span><span>cos φ<sub><i>i</i></sub></span></span> = √<span style="text-decoration:overline">1 + 2<sup>−2<i>i</i></sup></span></div>
+    <div class="ab rv" id="g-id" style="left:580px;top:146px;display:flex;align-items:center;gap:16px">
+      <div class="mx" style="font-size:26px;padding:8px 16px;border:2px solid var(--ink2);border-radius:6px;background:var(--paper)">1 + tan<sup>2</sup>φ = <span class="frac"><span>1</span><span>cos<sup>2</sup>φ</span></span></div>
+      <svg width="54" height="20" viewBox="0 0 54 20"><path d="M2 10h42M36 3l10 7-10 7" fill="none" stroke="var(--ink2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="ab rv" id="g-f" style="left:880px;top:124px">
+      <div class="mx" style="font-size:36px">growth = <span class="frac" style="font-size:.9em"><span>1</span><span>cos φ<sub><i>i</i></sub></span></span> = <span class="c-teal">√<span style="text-decoration:overline">1 + tan<sup>2</sup>φ<sub><i>i</i></sub></span></span> = √<span style="text-decoration:overline">1 + 2<sup>−2<i>i</i></sup></span></div>
     </div>
     <div class="ab" id="g-k" style="left:880px;top:256px">
       <div class="rv" id="g-chart">
@@ -1350,7 +1354,7 @@ const EX = (()=>{ const r=[{x:1,y:0,z:30}]; for(let i=0;i<4;i++){ const s=r[i], 
       },
       async c=>{
         svg.style.transform=''; await wait(c,900);
-        on($('#g-f')); await wait(c,900);
+        on($('#g-f')); await wait(c,700); on($('#g-id')); await wait(c,1100);
         on($('#g-chart')); await wait(c,400);
         for(const o of br){ await tween(c,320,t=>A(o.r,{y:300-o.h*t,height:o.h*t}),easeOut); }
         A(asym,{opacity:1}); A(at,{opacity:1});
