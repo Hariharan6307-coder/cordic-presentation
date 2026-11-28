@@ -223,7 +223,12 @@ svg text{font-family:var(--f-math)}
 .sidemore{all:unset;position:absolute;top:286px;right:34px;z-index:4;display:flex;align-items:center;gap:10px;padding:12px 24px;border-radius:999px;background:var(--paper);border:2px solid var(--frame);font:600 22px/1 var(--f-disp);color:var(--ink);cursor:pointer;box-shadow:0 6px 18px rgba(40,40,52,.12);transition:background .2s}
 .sidemore:hover{background:var(--panel)}
 .sidemore:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
-.sidemore.back{top:auto;right:auto;bottom:46px;left:54px}
+.sidemore.back{top:auto;right:auto;bottom:46px;left:50%;transform:translateX(-50%)}
+.schbtn{right:auto;left:54px}
+.schbtn.alt{left:auto;right:320px}
+.sch-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:26px 34px 30px}
+.sch-sheet{width:100%;height:100%;border-radius:14px;background:var(--paper);box-shadow:0 10px 30px rgba(0,0,0,.35);padding:18px 22px;box-sizing:border-box}
+.sch-sheet svg{width:100%;height:100%;display:block}
 .t2page{position:absolute;left:0;top:0;width:100%;height:1688px;transition:transform .9s cubic-bezier(.6,0,.25,1)}
 .t2page.down{transform:translateY(-844px)}
 .seemore{all:unset;position:absolute;left:50%;bottom:40px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;padding:12px 26px;border-radius:999px;background:var(--paper);border:2px solid var(--frame);font:600 22px/1 var(--f-disp);color:var(--ink);cursor:pointer;box-shadow:0 6px 18px rgba(40,40,52,.12);transition:background .2s}
@@ -2434,6 +2439,48 @@ const key2=(p,x,y,fill,txt)=>{ S('rect',{x,y:y-9,width:18,height:18,rx:3,fill},p
       await tween(c,400,t=>{ A(pX,{opacity:t}); A(pY,{opacity:t}); });
       on($('#ty-t')); await wait(c,700); on($('#ty-q'));
     } ]
+  });
+})();
+
+/* ============ "Open Schematic" on the test slides ============ */
+(function(){
+  const ICON='<svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><rect x="1.5" y="1.5" width="10" height="8" rx="2" fill="var(--navy-l)" stroke="var(--navy)" stroke-width="2"/><rect x="18.5" y="1.5" width="10" height="8" rx="2" fill="var(--sage-l)" stroke="var(--sage)" stroke-width="2"/><rect x="10" y="16.5" width="10" height="8" rx="2" fill="var(--teal-l)" stroke="var(--teal)" stroke-width="2"/><path d="M11.5 5.5h7M6.5 9.5v11h3.5M23.5 9.5v11H20" fill="none" stroke="var(--ink2)" stroke-width="2"/></svg>';
+  let snap=null;
+  async function snapshot(){
+    if(snap) return snap;
+    const si=slides.findIndex(x=>x.el.dataset.name==='CORDIC_TOP'), so=slides[si];
+    await replay(si,so.steps.length-1);                 // draw the finished diagram (instantly, off-screen)
+    const svg=$('#tp-svg').cloneNode(true); baseReset(so);
+    svg.removeAttribute('id'); svg.removeAttribute('class'); svg.removeAttribute('style');
+    svg.removeAttribute('width'); svg.removeAttribute('height'); svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+    svg.querySelectorAll('.flow').forEach(e=>e.classList.remove('flow'));
+    const ids={}; svg.querySelectorAll('[id]').forEach(e=>{ const n=e.id+'-sch'; ids[e.id]=n; e.id=n; });
+    svg.querySelectorAll('*').forEach(e=>{ for(const a of ['marker-end','marker-start','marker-mid','fill','stroke','clip-path','mask']){
+      const v=e.getAttribute(a); const m=v&&/^url\(#(.+)\)$/.exec(v); if(m&&ids[m[1]]) e.setAttribute(a,`url(#${ids[m[1]]})`); } });
+    return snap=svg;
+  }
+  function mountSchematic(slide){
+    const frame=slide.querySelector('.frame');
+    const btn=document.createElement('button'); btn.type='button'; btn.className='evbtn schbtn'; btn.setAttribute('aria-label','Open the CORDIC_TOP block diagram');
+    btn.innerHTML=ICON+'Open Schematic';
+    const ov=document.createElement('div'); ov.className='ev'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','CORDIC_TOP block diagram');
+    ov.innerHTML=`<div class="ev-bar">${ICON}<span class="crumb"><span class="cur">CORDIC_TOP</span> <b>·</b> block diagram</span><button class="ev-x" type="button" aria-label="Close schematic" style="margin-left:auto">✕</button></div><div class="sch-body"><div class="sch-sheet"></div></div>`;
+    frame.appendChild(btn); frame.appendChild(ov);
+    const sheet=ov.querySelector('.sch-sheet');
+    const shut=()=>{ ov.classList.remove('open'); btn.classList.remove('away'); if(EV_ACTIVE===api){ EV_ACTIVE=null; window.evOpen=false; } };
+    const close=()=>{ shut(); if(document.activeElement) document.activeElement.blur(); };
+    const api={ reset:shut, esc:close, key(e){ if(e.key==='Escape'){ e.preventDefault(); close(); } } };
+    btn.addEventListener('click',async e=>{ e.currentTarget.blur();
+      if(!sheet.firstChild) sheet.appendChild((await snapshot()).cloneNode(true));
+      ov.classList.add('open'); btn.classList.add('away'); EV_ACTIVE=api; window.evOpen=true;
+      setTimeout(()=>{ try{ ov.querySelector('.ev-x').focus(); }catch(_){} },60); });
+    ov.querySelector('.ev-x').addEventListener('click',close);
+    return api;
+  }
+  ['Six tests','T1 answers','T1 overflow','T2 blocks','T3 path','T3 energy','T3 size','T4 corners','T5 PVT','T5 window','T6 MC'].forEach(n=>{
+    const o=slides.find(x=>x.el.dataset.name===n); const api=mountSchematic(o.el);
+    if(n==='T5 PVT') o.el.querySelector('.schbtn').classList.add('alt');   // heatmap fills the bottom-left here
+    const r=o.reset; o.reset=function(){ if(r) r.apply(this,arguments); api.reset(); };
   });
 })();
 
